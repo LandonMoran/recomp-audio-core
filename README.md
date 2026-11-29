@@ -98,3 +98,23 @@ previously rejected synthesis-to-device pipeline replacement is included.
 The code is covered by the included PolyForm Noncommercial License 1.0.0.
 Donor permission grants are retained in `licenses/`. No game images, assets,
 firmware, captures or generated guest source are distributed here.
+
+## Used by
+
+Public repositories that pin this core as a submodule today:
+
+- [ndsrecomp](https://github.com/RetroPortingToolKit/ndsrecomp) — Nintendo DS
+- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) — Sony PlayStation
+- [gbarecomp](https://github.com/mstan/gbarecomp) — Game Boy Advance
+- [segagenesisrecomp](https://github.com/mstan/segagenesisrecomp) — Sega Genesis / Mega Drive
+- [smsggrecomp](https://github.com/mstan/smsggrecomp) — Sega Master System / Game Gear
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
