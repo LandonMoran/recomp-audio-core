@@ -1,0 +1,35 @@
+name: push-servo-branch
+
+# One-off helper: the servo fix is already committed in the workspace that
+# produced it, but that workspace has no GitHub credential, and the GitHub API
+# cannot carry a 32 KB header as a file payload from there. This applies the
+# same patch (committed at LandonMoran/EmeraldRecomp@upstream/audio-patches) and
+# pushes the branch so a pull request can be opened against mstan/recomp-audio-core.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply the servo patch and push the branch
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          base=https://raw.githubusercontent.com/LandonMoran/EmeraldRecomp/upstream/audio-patches/artifacts/upstream
+          curl -fsSL -o /tmp/servo.patch "$base/0002-Serve-the-fill-servo-from-the-post-pull-cushion-and-.patch"
+          git checkout -B fix/servo-post-pull-fill-and-rate-estimate
+          git apply --check /tmp/servo.patch
+          git apply /tmp/servo.patch
+          git add -A
+          git commit -m "Serve the fill servo from the post-pull cushion, and follow the measured production rate"
+          git push origin HEAD:refs/heads/fix/servo-post-pull-fill-and-rate-estimate
