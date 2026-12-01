@@ -2,7 +2,7 @@ name: push-servo-branch
 
 # One-off helper: the servo fix is committed in a workspace that has no GitHub
 # credential, and the API cannot carry the 32 KB header as a file payload from
-# there. This applies the same patch (committed at
+# there. This replays the two patches (committed at
 # LandonMoran/EmeraldRecomp@upstream/audio-patches) on top of upstream main and
 # pushes the branch, so a pull request can be opened against
 # mstan/recomp-audio-core.
@@ -21,18 +21,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Apply the servo patch and push the branch
+      - name: Replay the servo patches and push the branch
         run: |
           set -euo pipefail
           git config user.name "Codebuff"
           git config user.email "noreply@codebuff.com"
           base=https://raw.githubusercontent.com/LandonMoran/EmeraldRecomp/upstream/audio-patches/artifacts/upstream
-          curl -fsSL -o /tmp/servo.patch "$base/0002-Serve-the-fill-servo-from-the-post-pull-cushion-and-.patch"
-          # Upstream main as of the patch's own base commit, so the branch carries
+          # Upstream main as of the patches' own base commit, so the branch carries
           # only the fix and none of this repository's helper commits.
           git checkout -B fix/servo-post-pull-fill-and-rate-estimate 6ac92a0e57ae932a95bd55068e83ca469d8ffe9b
-          git apply --check /tmp/servo.patch
-          git apply /tmp/servo.patch
-          git add -A
-          git commit -m "Serve the fill servo from the post-pull cushion, and follow the measured production rate"
+          for patch in \
+            0002-Serve-the-fill-servo-from-the-post-pull-cushion-and-.patch \
+            0003-Refresh-the-frozen-donors-to-the-post-pull-control-o.patch; do
+            curl -fsSL -o /tmp/replay.patch "$base/$patch"
+            git am /tmp/replay.patch
+          done
+          git log --oneline -3
           git push --force origin HEAD:refs/heads/fix/servo-post-pull-fill-and-rate-estimate
